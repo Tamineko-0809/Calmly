@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calmly</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#000;--sf:#0b0b0b;--ink:#ececec;--mute:#808080;--line:#242424;--vio:#fff;--vio2:#fff;--acc:#4fd1c5;--acc2:#3b9eea;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:400;line-height:1.8}
+main{max-width:520px;margin:0 auto;padding:24px 18px 110px}
+h1{font-size:1.9rem;margin:0;font-weight:400;letter-spacing:.3em}h2{font-size:1.15rem;margin:0 0 6px;font-weight:500;letter-spacing:.08em}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:.88rem}
+section{display:none}section.on{display:block}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cta{width:100%;border:0;border-radius:999px;padding:15px;font-weight:700;letter-spacing:.12em;color:#04141a;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:filter .3s}
+.cta:hover:not(:disabled){filter:brightness(1.12)}.cta:disabled{background:#222;border-color:#222;color:#666;cursor:default}
+.ghost{border:1px solid #3a3a3a;background:none;border-radius:999px;padding:10px 16px;transition:border-color .3s}.ghost:hover{border-color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:.72rem;letter-spacing:.1em;color:#5a5a5a;transition:color .3s}
+nav button b{display:block;font-size:1.2rem;font-weight:400}nav button.on{color:var(--acc)}
+.stat{display:flex}.stat div{flex:1;text-align:center;border-left:1px solid var(--line)}.stat div:first-child{border:0}
+.stat strong{display:block;font-size:1.5rem;font-weight:400;color:var(--acc)}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{position:relative;display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;color:#555}
+.badge svg{flex:none;width:34px;height:34px;fill:none;stroke:#3d3d3d;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.badge b{display:block;font-weight:500;font-size:.84rem;letter-spacing:.04em}.badge span{display:block;font-size:.68rem;line-height:1.5;color:#555}
+.badge.got{color:#fff;border-color:#2f6f6b}.badge.got svg{stroke:var(--acc);filter:drop-shadow(0 0 6px rgba(79,209,197,.55))}.badge.got span{color:#9a9a9a}
+.badge .lk{position:absolute;top:8px;right:8px;width:12px;height:12px;stroke:#444;stroke-width:2}
+.moods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mood{border:1px solid var(--line);background:none;border-radius:16px;padding:18px 8px;color:var(--mute);transition:all .3s}
+.mood i{display:block;font-style:normal;font-size:1.9rem;line-height:1.4}
+.mood[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--sf)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.tabs{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px;letter-spacing:.15em;color:var(--mute);transition:all .3s}
+.tabs button.on{background:var(--acc);color:#04141a}
+.stage{height:320px;display:flex;align-items:center;justify-content:center;position:relative}
+#orb{position:relative;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e6fffb,#4fd1c5 55%,#1b4a7a);box-shadow:0 0 70px rgba(79,209,197,.35);transition:transform 4s ease-in-out,filter 4s}
+#orb::before,#orb::after{content:"";position:absolute;inset:-22px;border:1px solid rgba(79,209,197,.4);border-radius:50%}
+#orb::after{inset:-50px;border-color:rgba(59,158,234,.25)}
+#orb.hold{transition-duration:2s}#orb.out{transition-duration:6s;filter:brightness(.5)}
+#phase{position:absolute;font-weight:500;font-size:1.05rem;letter-spacing:.3em;color:#000;pointer-events:none}
+canvas{width:100%;height:320px;display:block;background:radial-gradient(circle,#0f2a33,transparent 65%) center/90% 90% no-repeat;animation:haze 9s ease-in-out infinite alternate}
+@keyframes haze{to{background-size:130% 130%}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 13px;font-size:.78rem;color:var(--mute);transition:all .3s}.chip.on{border-color:var(--acc);color:var(--acc)}
+.lab{display:inline-block;font-size:.66rem;letter-spacing:.2em;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 10px;margin-bottom:6px}
+.res{border-left:3px solid var(--acc)}.res p{font-size:.9rem;margin:0 0 8px}
+.steps{list-style:none;padding:0;margin:8px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:5px 0;font-size:.92rem}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#04141a;font-weight:700;font-size:.8rem;display:grid;place-items:center;margin-top:2px}
+.qr{display:flex;gap:16px;align-items:center}.qr img{width:min(190px,42vw);height:auto;border-radius:18px;flex:none}
+#dorb{position:relative;width:min(34vmin,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e6fffb,#4fd1c5 55%,#1b4a7a);box-shadow:0 0 140px rgba(79,209,197,.4);margin-bottom:14vmin}
+#dorb::before,#dorb::after{content:"";position:absolute;inset:-14%;border:1px solid rgba(79,209,197,.4);border-radius:50%}#dorb::after{inset:-32%;border-color:rgba(59,158,234,.25)}
+#dphase{font-size:1.3rem;letter-spacing:.4em;color:var(--acc);min-height:2em}#dclock{font-size:1rem;letter-spacing:.2em;color:#8aa;font-variant-numeric:tabular-nums}#dtrack{font-size:.78rem;color:#5a6a6a}
+#dark span{position:absolute;bottom:7%;color:#4a5a5a;font-size:.78rem;letter-spacing:.2em;animation:fo 1s 4s forwards}@keyframes fo{to{opacity:0}}
+.rate{display:flex;gap:6px}.rate button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.6rem;line-height:1.3;border:1px solid var(--line);background:none;border-radius:14px;padding:10px 0 8px;color:var(--mute);transition:all .3s}.rate button:hover{border-color:var(--acc);color:var(--acc)}.rate small{font-size:.62rem}
+.seg{display:flex;gap:8px;margin-top:6px}.seg button{flex:1;border:1px solid var(--line);background:none;border-radius:14px;padding:10px 4px;color:var(--mute);font-size:.85rem;transition:all .3s}.seg i{display:block;font-style:normal;font-size:1.4rem;line-height:1.4}.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+dialog[open]{animation:pop .45s cubic-bezier(.2,1.2,.4,1)}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.splash{text-align:center;padding-top:3vh}.splash .card{text-align:left}
+.sp-orb{position:relative;width:104px;height:104px;margin:0 auto 26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e6fffb,#4fd1c5 55%,#1b4a7a);box-shadow:0 0 80px rgba(79,209,197,.35);animation:br 8s ease-in-out infinite}
+.sp-orb::before,.sp-orb::after{content:"";position:absolute;inset:-20%;border:1px solid rgba(79,209,197,.35);border-radius:50%}.sp-orb::after{inset:-42%;border-color:rgba(59,158,234,.18)}
+@keyframes br{50%{transform:scale(1.1);box-shadow:0 0 110px rgba(79,209,197,.45)}}
+.sp-t{font-size:2.6rem;letter-spacing:.35em;margin-right:-.35em;font-weight:400}.sp-c{font-size:1rem;margin:4px 0 26px}
+.big{padding:20px;font-size:1.2rem}.cta small{display:block;font-weight:400;font-size:.76rem;letter-spacing:.05em;margin-top:2px}
+.chip em{display:block;font-style:normal;font-size:.6rem;color:var(--acc);line-height:1.2}
+.led{display:flex;gap:7px;justify-content:center;margin:6px 0 2px}.led i{width:16px;height:16px;border-radius:50%;border:1px solid #333;background:#000;transition:none}
+.bbtn{display:flex;flex-direction:column;gap:6px}.ble{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.85rem}.ble span{display:block;font-size:.74rem}.ble button{flex:none}
+.np{text-align:center;margin:10px 0}.np b{display:block;font-size:1.05rem;letter-spacing:.04em}.np .mute{display:block;font-size:.8rem;line-height:1.6}.np .row{margin-top:12px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#111;border:1px solid #333;border-radius:999px;padding:8px 18px;font-size:.82rem;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60;white-space:nowrap}#toast.on{opacity:1}
+.rec{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0;font-size:.9rem;color:var(--acc)}.rec b{font-weight:500}
+.time{text-align:center;font-size:1.5rem;font-weight:400;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;margin-top:10px}.row>*{flex:1}
+dialog{border:1px solid #333;border-radius:22px;background:#0b0b0b;color:var(--ink);padding:22px;max-width:92vw;width:420px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+.legend span{margin-right:14px;font-size:.8rem;color:var(--mute)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#dark{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column;gap:10px;align-items:center;justify-content:center;cursor:pointer}#dark.on{display:flex}
+@media (prefers-reduced-motion:reduce){#orb,canvas,#dark i{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="s-splash" class="on splash">
+  <div class="sp-orb"></div>
+  <h1 class="sp-t">Calmly</h1>
+  <p class="sp-c">音楽と光（LED）を組み合わせたメンタルケアシステム</p>
+  
+  <button class="cta big" onclick="go('home')">はじめる</button>
+  <p class="mute" style="margin-top:12px">イヤホン／ヘッドホンをご用意ください</p>
+</section>
+
+<!-- HOME -->
+<section id="s-home">
+  <h1>Calmly</h1>
+  <p class="mute">音楽と光（LED）を組み合わせたメンタルケアシステム</p>
+  
+  <p class="rec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z"/></svg><span><b>イヤホン・ヘッドホンの装着をおすすめします</b></span></p>
+  <button class="cta" onclick="$('hp').showModal()">今の気分をリセットする</button>
+  <div class="card">
+    <div class="stat"><div><strong id="st-n">0</strong><span class="mute">セッション</span></div><div><strong id="st-streak">0</strong><span class="mute">連続日数</span></div><div><strong id="st-up">±0</strong><span class="mute">平均の変化</span></div></div>
+  </div>
+  
+  <div class="card"><h2>図鑑 <span class="mute" id="bd-count"></span></h2><p class="mute" id="lastBadge" style="margin:0"></p><p class="mute" id="nextGoal"></p><button class="ghost" onclick="go('dex')">図鑑を見る</button></div>
+</section>
+
+<!-- DEX -->
+<section id="s-dex">
+  <h2>図鑑 <span class="mute" id="dex-count"></span></h2>
+  <p class="mute">セッションを重ねると、称号が増えていきます。</p>
+  <div class="badges" id="dex"></div>
+  <button class="ghost" style="margin-top:20px" onclick="clearData()">記録と称号をすべて消す</button>
+</section>
+
+<!-- SURVEY -->
+<section id="s-survey">
+  <h2>いまの心は、どれに近い?</h2>
+  <p class="mute">考えずに、ぱっと選んでください。</p>
+  <div class="moods" id="moods"></div>
+  <div class="card">
+    <p><b>体のこわばり</b> <span class="mute" id="tv">50</span></p>
+    <input type="range" id="tension" min="0" max="100" value="50" aria-label="体のこわばり">
+    <div class="row" style="justify-content:space-between;margin:0"><span class="mute">ゆるい</span><span class="mute" style="text-align:right">ガチガチ</span></div>
+  </div>
+  <div class="card"><p><b>頭の中は?</b></p><div class="seg" id="seg-noise"><button data-v="1" aria-pressed="false"><i>○</i>しずか</button><button data-v="2" aria-pressed="true"><i>≈</i>ざわざわ</button><button data-v="3" aria-pressed="false"><i>≋</i>うるさい</button></div></div>
+  <div class="card"><p><b>エネルギーは?</b></p><div class="seg" id="seg-energy"><button data-v="1" aria-pressed="false"><i>▽</i>ぐったり</button><button data-v="2" aria-pressed="true"><i>◇</i>ふつう</button><button data-v="3" aria-pressed="false"><i>△</i>元気</button></div></div>
+  <button class="cta" id="toSession" disabled>セッションへ進む</button>
+</section>
+
+<!-- SESSION -->
+<section id="s-session">
+  <div class="tabs" role="tablist"><button id="t-reset" onclick="setMode('reset',1)">Reset</button><button id="t-tune" onclick="setMode('tune',1)">Tune</button></div>
+  <p class="mute" id="why" style="margin:10px 4px 0"></p>
+  <div class="stage" id="stageReset"><div id="orb"></div><div id="phase">準備</div></div>
+  <canvas id="cv" style="display:none"></canvas>
+  <div class="led" id="led" aria-hidden="true"></div>
+  <div class="time" id="clock">00:00</div>
+  <div class="card np"><b id="npName">—</b><span class="mute" id="npSub"></span><span class="mute" id="npNext"></span>
+   <div class="row"><button class="ghost" onclick="dislike()">この曲は苦手</button><button class="ghost" onclick="skip()">次の曲へ</button></div></div>
+  <div class="row"><button class="cta" id="play" onclick="toggle()">はじめる</button><button class="ghost" onclick="finish()">おわる</button></div>
+  <button class="ghost" style="width:100%;margin-top:10px" onclick="dim()">画面を消して、音と光に集中する</button>
+  <div class="card ble"><div><b id="bleSt">LED: 未接続</b><span class="mute" id="txSt"></span><span class="mute" id="aiSt"></span></div><div class="bbtn"><button class="ghost" id="bleBtn" onclick="bleToggle(event)">LEDを接続</button><button class="ghost" onclick="ledTest()">LEDテスト</button></div></div>
+  </section>
+
+<!-- REVIEW -->
+<section id="s-review">
+  <h2>ふりかえり</h2>
+  <p class="mute">セッション前後の気分（1：つらい 〜 5：すっきり）</p>
+  <div class="card">
+    <div class="legend"><span><i style="background:#5a5a5a"></i>前</span><span><i style="background:var(--acc)"></i>後</span></div>
+    <div id="chart"></div>
+  </div>
+  <div class="card" id="msg"></div>
+  
+  <button class="cta" onclick="$('hp').showModal()">もう一度セッションする</button>
+</section>
+</main>
+
+<nav><div id="nav">
+  <button data-s="home" class="on"><b>◯</b>ホーム</button>
+  <button data-s="survey"><b>◔</b>気分</button>
+  <button data-s="session"><b>◉</b>セッション</button>
+  <button data-s="review"><b>◕</b>ふりかえり</button>
+  <button data-s="dex"><b>◈</b>図鑑</button>
+</div></nav>
+
+<div id="toast"></div>
+
+<div id="dark" onclick="wake()" role="button" aria-label="画面を戻す"><div id="dorb"></div><div id="dphase"></div><div id="dclock">00:00</div><div id="dtrack"></div><span>タップで戻る</span></div>
+
+<dialog id="hp" style="text-align:center"><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="var(--acc)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z"/></svg>
+ <h2 style="font-size:1.35rem;margin-top:8px">ヘッドホンをつけてください</h2>
+ <p>イヤホンでもOKです。<br>左右で違う音を聴く体験なので、<b style="color:var(--acc)">つけないと効果が出ません。</b></p>
+ <button class="cta" onclick="$('hp').close();go('survey')">つけました</button></dialog>
+<dialog id="bdlg" style="text-align:center"><span class="lab">NEW TITLE</span><h2 style="font-size:1.4rem;margin-top:6px">称号獲得！</h2><div id="bd"></div><button class="cta" style="margin-top:6px" onclick="toReview()">ふりかえりを見る</button></dialog>
+<dialog id="dlg">
+  <h2>いまの気分は?</h2>
+  <p class="mute">いまの気持ちに近いものを選んでください。<br>左ほど「重い」、右ほど「軽い」です。</p>
+  <div class="rate" id="rate"></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const MOODS=[{k:1,e:'▼',t:'つらい'},{k:2,e:'≈',t:'モヤモヤする'},{k:3,e:'∿',t:'そわそわ・落ち着かない'},{k:4,e:'◯',t:'リフレッシュしたい'}];
+const FACE=['','◌','◔','◑','◕','●'],LBL=['','つらい','重い','ふつう','軽い','すっきり'];
+const IC={circle:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 11a1 1 0 100 2 1 1 0 000-2z',moon:'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',wave:'M2 12q2.5-8 5 0t5 0 5 0 5 0',phone:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM4 4l16 16',sun:'M3 18h18M7 18a5 5 0 0110 0M12 6v3M5 10l2 2M19 10l-2 2',flame:'M12 3c3 4 5 6 5 10a5 5 0 01-10 0c0-4 2-6 5-10z',star:'M12 3l2.5 6.5 6.5.5-5 4.5 1.5 6.5-5.5-3.5L6.5 21 8 14.5 3 10l6.5-.5z',lines:'M3 9h18M6 13h12M9 17h6',check:'M5 13l4 4L19 7',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',head:'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z',note:'M9 18V6l10-2v12M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',hour:'M7 3h10M7 21h10M8 3c0 5 4 5 4 9s-4 4-4 9M16 3c0 5-4 5-4 9s4 4 4 9',cal:'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',up:'M12 20V5M6 11l6-6 6 6'};
+const BADGES=[
+ {p:IC.circle,n:'はじめの一歩',d:'初めてのセッションを完了しました',h:'セッションを1回完了する',f:h=>h.length>=1},
+ {p:IC.moon,n:'Reset入門',d:'Resetモードを2回完了しました',h:'Resetモードでセッションを2回完了する',f:h=>h.filter(x=>x.mode=='reset').length>=2},
+ {p:IC.wave,n:'Tune入門',d:'Tuneモードを2回完了しました',h:'Tuneモードでセッションを2回完了する',f:h=>h.filter(x=>x.mode=='tune').length>=2},
+ {p:IC.check,n:'3回達成',d:'セッションを3回完了しました',h:'セッションを3回完了する',f:h=>h.length>=3},
+ {p:IC.sun,n:'気分アップ',d:'3回のセッションで気分が上がりました',h:'気分が上がるセッションを3回する',f:h=>h.filter(x=>x.after-x.before>=1).length>=3},
+ {p:IC.note,n:'AIの曲を聴いた',d:'AIが作った曲を3回のセッションで聴きました',h:'AI生成曲が流れるセッションを3回完了する',f:h=>h.filter(x=>x.ai).length>=3},
+ {p:IC.star,n:'5回達成',d:'セッションを5回完了しました',h:'セッションを5回完了する',f:h=>h.length>=5},
+ {p:IC.phone,n:'デジタルデトックス',d:'画面を消して合計3分以上集中しました',h:'「画面を消して集中」で合計3分以上過ごす',f:h=>h.reduce((a,x)=>a+(x.det||0),0)>=180},
+ {p:IC.cal,n:'2日連続',d:'2日続けて利用しました',h:'2日連続でセッションする',f:h=>streak(h)>=2},
+ {p:IC.lines,n:'8回達成',d:'セッションを8回完了しました',h:'セッションを8回完了する',f:h=>h.length>=8},
+ {p:IC.hour,n:'ロングリセット',d:'10分以上のセッションをしました',h:'10分以上のセッションをする',f:h=>h.some(x=>x.sec>=600)},
+ {p:IC.flame,n:'3日連続',d:'3日続けて利用しました',h:'3日連続でセッションする',f:h=>streak(h)>=3},
+ {p:IC.up,n:'気分大幅アップ',d:'気分が2段階以上上がるセッションを2回達成しました',h:'気分が2段階以上上がるセッションを2回する',f:h=>h.filter(x=>x.after-x.before>=2).length>=2},
+ {p:IC.heart,n:'12回達成',d:'セッションを12回完了しました',h:'セッションを12回完了する',f:h=>h.length>=12},
+ {p:IC.head,n:'20回達成',d:'セッションを20回完了しました',h:'セッションを20回完了する',f:h=>h.length>=20},
+ {p:IC.crown,n:'30回達成',d:'セッションを30回完了しました',h:'セッションを30回完了する',f:h=>h.length>=30}
+];
+let M=null,rec={reset:-1,tune:-1},det=0,H=[],E={},D=[],C=0,mood=null,mode='tune',playing=false,sec=0,tick=null,ctx=null,nodes=[],startMood=3;
+/* ---- 記録の保存: ブラウザ(localStorage) と サーバー(data.json) の両方に残す ---- */
+try{const o=JSON.parse(localStorage.getItem('calmly2')||'null');if(o){H=o.H||[];E=o.E||{};D=o.D||[];C=o.C||0}else{const a=JSON.parse(localStorage.getItem('calmly')||'[]');if(Array.isArray(a))H=a}}catch(e){}
+const pack=()=>({H,E,D,C});
+function reconcile(){BADGES.forEach(b=>{if(b.f(H)&&!E[b.n])E[b.n]=(H[H.length-1]||{}).t||Date.now()})}
+function mergeIn(o){if(!o||!Array.isArray(o.H))return;const c=Math.max(C,o.C||0),m=new Map();
+ [...H,...o.H].forEach(x=>{if(x&&x.t>c)m.set(x.t,x)});
+ const e={};[E,o.E||{}].forEach(src=>Object.entries(src).forEach(([k,v])=>{if(v>c&&(!e[k]||v<e[k]))e[k]=v}));
+ D=(o.C||0)>C?(o.D||[]):C>(o.C||0)?D:[...new Set([...D,...(o.D||[])])];
+ H=[...m.values()].sort((a,b)=>a.t-b.t);E=e;C=c;reconcile()}
+function store(){try{localStorage.setItem('calmly2',JSON.stringify(pack()))}catch(e){}}
+async function save(){store();try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pack())});if(r.ok){mergeIn(await r.json());store();renderHome();renderDex()}}catch(e){}}
+async function syncServer(){try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)return;mergeIn(await r.json());store();save()}catch(e){}}
+const day=t=>new Date(t).toDateString();
+function streak(h){const d=new Set(h.map(x=>day(x.t)));let n=0,c=new Date();if(!d.has(c.toDateString()))c.setDate(c.getDate()-1);while(d.has(c.toDateString())){n++;c.setDate(c.getDate()-1)}return n}
+
+/* navigation */
+function go(s){document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id=='s-'+s));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s==s));
+ document.querySelector('nav').style.display=s=='splash'?'none':'flex';if(s=='home')renderHome();if(s=='review')renderReview();if(s=='dex')renderDex();window.scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+/* home / 図鑑 */
+function renderHome(){
+ $('st-n').textContent=H.length;$('st-streak').textContent=streak(H);
+ const avg=H.length?H.reduce((a,x)=>a+x.after-x.before,0)/H.length:0;
+ $('st-up').textContent=(avg>0?'+':avg<0?'':'±')+avg.toFixed(1).replace('-0.0','0.0');
+ const got=BADGES.filter(b=>b.f(H)).length;$('bd-count').textContent=got+' / '+BADGES.length;
+ const le=Object.entries(E).sort((a,b)=>b[1]-a[1])[0],nx=BADGES.find(b=>!b.f(H));
+ $('lastBadge').textContent=le?'最近の称号：'+le[0]:'まだ称号はありません';
+ $('nextGoal').textContent=nx?'次の目標：'+nx.h:'すべての称号を集めました！';
+}
+function renderDex(){let got=0;
+ $('dex').innerHTML=BADGES.map(b=>{const g=b.f(H);got+=g;const dt=E[b.n]?new Date(E[b.n]).toLocaleDateString('ja-JP'):'';
+  return `<div class="badge ${g?'got':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.p}"/></svg><div><b>${g?b.n:'？？？'}</b><span>${g?b.d+(dt?' ・ '+dt:''):'未獲得 ・ '+b.h}</span></div>${g?'':'<svg class="lk" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z"/></svg>'}</div>`}).join('');
+ $('dex-count').textContent=got+' / '+BADGES.length}
+
+/* survey */
+$('moods').innerHTML=MOODS.map(m=>`<button class="mood" aria-pressed="false" data-k="${m.k}"><i>${m.e}</i>${m.t}</button>`).join('');
+document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{mood=+b.dataset.k;document.querySelectorAll('.mood').forEach(x=>x.setAttribute('aria-pressed',x==b));$('toSession').disabled=false});
+$('tension').oninput=e=>$('tv').textContent=e.target.value;
+const vals={noise:2,energy:2};
+document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));vals[sg.id.slice(4)]=+b.dataset.v}));
+$('toSession').onclick=()=>{const t=+$('tension').value,{noise,energy}=vals;startMood=mood<=2?mood:3;
+ const heavy=t>=75||(noise==3&&energy==1),m=(mood<=2||heavy)?'reset':'tune';let k;
+ /* 気分 × 頭の中 × エネルギーで、最初にかける曲のタイプを決める */
+ if(m=='reset')k=(heavy||mood==1)?((energy==3&&!heavy)?0:1):(noise==3?1:energy==3?2:0);
+ else k=mood==3?(energy==1?2:energy==3?1:0):(energy==1?2:noise==3?1:3);
+ rec.reset=rec.tune=-1;rec[m]=k;want(m+'-'+k);
+ $('why').textContent='「'+MOODS.find(x=>x.k==mood).t+'」の気分に合わせて曲を選びました。合わないときは「次の曲へ」で変えられます。';
+ setMode(m);go('session')};
+
+/* session / プレイリスト */
+const TR={};
+const PL_SEC=120; /* 内蔵音源は1曲あたり約2分で次の曲へ。AI生成曲は曲の終わりで次へ */
+let curI=null,nextI=null,trSec=0,aiPlayed=false,libN=-1,tt=null;
+const idOf=it=>it.url||('s:'+it.m+'-'+it.i);
+const nameOf=it=>{const t=TR[it.m][it.i].n;return it.url?'AI生成曲 #'+((LIB[it.m+'-'+it.i]||[]).indexOf(it.url)+1)+'（'+t+'タイプ）':t};
+function cands(m){const o=[];TR[m].forEach((t,i)=>{o.push({m,i,url:null});(LIB[m+'-'+i]||[]).forEach(u=>o.push({m,i,url:u}))});
+ let r=o.filter(x=>!D.includes(idOf(x)));if(!r.length){D=D.filter(d=>!o.some(x=>idOf(x)==d));r=o}return r}
+/* 次の曲: 聴いた回数が少ない曲を優先。AI生成曲を少し優先し、直前と同じタイプは避ける */
+function pickNext(m,prev){const c=cands(m).filter(x=>!prev||idOf(x)!=idOf(prev)),L=c.length?c:cands(m);
+ const sc=x=>(cnt[idOf(x)]||0)*10+(x.url?0:3)+(prev&&x.i==prev.i?2:0)+Math.random()*1.5-(x.i==rec[m]?.5:0);
+ return L.reduce((a,x)=>sc(x)<sc(a)?x:a)}
+function firstItem(m){const r=rec[m]>=0?cands(m).filter(x=>x.i==rec[m]):[];
+ return r.length?r.reduce((a,x)=>(cnt[idOf(x)]||0)<=(cnt[idOf(a)]||0)?x:a):pickNext(m,null)}
+function updateNow(){if(!curI)return;const t=TR[mode][curI.i];
+ $('npName').textContent='♪ '+nameOf(curI);
+ $('npSub').textContent=curI.url?(mode=='reset'?'AI生成曲 ＋ バイノーラル '+t.beat+'Hz':'AI生成曲'):t.sub;
+ $('npNext').textContent=nextI?'次: '+nameOf(nextI):'';$('dtrack').textContent='♪ '+nameOf(curI)}
+function playItem(it){curI=it;trSec=0;nextI=pickNext(mode,it);updateNow();want(mode+'-'+it.i);if(playing){audioStop();audioStart()}}
+function skip(){if(curI)playItem(nextI||pickNext(mode,curI))}
+function dislike(){if(!curI)return;const id=idOf(curI);if(!D.includes(id))D.push(id);save();toast('この曲は今後流れません');playItem(pickNext(mode,curI))}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function setMode(m,manual){if(playing)stop();mode=m;sec=0;det=0;trSec=0;$('clock').textContent='00:00';
+ $('t-reset').classList.toggle('on',m=='reset');$('t-tune').classList.toggle('on',m=='tune');
+ $('stageReset').style.display=m=='reset'?'flex':'none';$('cv').style.display=m=='tune'?'block':'none';
+ if(manual)$('why').textContent='手動で選んだモードです。';
+ curI=firstItem(m);nextI=pickNext(m,curI);updateNow()}
+function toggle(){playing?stop():start()}
+function start(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ playing=true;$('play').textContent='一時停止';
+ tick=setInterval(()=>{sec++;trSec++;if(curI&&!curI.url&&trSec>=PL_SEC&&nextI)playItem(nextI);if($('dark').classList.contains('on'))det++;const m=String(sec/60|0).padStart(2,'0'),s=String(sec%60).padStart(2,'0');$('clock').textContent=$('dclock').textContent=m+':'+s},1000);audioStart()}
+function stop(){playing=false;$('play').textContent='はじめる';clearInterval(tick);audioStop()}
+function finish(){wake();if(playing)stop();if(sec<3&&!confirm('まだ短いですが、終了しますか?'))return;
+ $('rate').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="rate(${n})">${FACE[n]}<small>${LBL[n]}</small></button>`).join('');$('dlg').showModal()}
+function rate(n){$('dlg').close();const before=startMood,pre=BADGES.filter(b=>b.f(H)).map(b=>b.n);
+ H.push({t:Date.now(),mode,before,after:n,sec,det,ai:aiPlayed});sec=0;det=0;aiPlayed=false;
+ const nw=BADGES.filter(b=>b.f(H)&&!pre.includes(b.n));nw.forEach(b=>E[b.n]=Date.now());save();
+ if(!nw.length)return go('review');
+ $('bd').innerHTML=nw.map(b=>`<div style="margin:14px 0"><svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px rgba(79,209,197,.7))"><path d="${b.p}"/></svg><div style="font-size:1.35rem;font-weight:700;margin-top:6px;line-height:1.5">${b.n}</div><div class="mute">${b.d}</div></div>`).join('')+'<p class="mute">図鑑に追加されました</p>';$('bdlg').showModal()}
+function toReview(){$('bdlg').close();go('review')}
+function dim(){if(!playing)start();$('dark').classList.add('on')}
+function wake(){$('dark').classList.remove('on')}
+
+/* ---- AI生成曲ライブラリ (server.js が裏で生成した曲を取り込む) ---- */
+let LIB={},cnt={},AU=null,FG=null,AN=null,AD=null,bs=0,bp='idle';
+async function loadLib(){try{const r=await fetch('/api/tracks',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();LIB={};
+ j.tracks.forEach(t=>(LIB[t.bucket]=LIB[t.bucket]||[]).push(t.url));
+ $('aiSt').textContent=j.keySet?'AI生成曲 '+j.tracks.length+'曲'+(j.generating?'（裏で生成中…）':''):'AI生成：APIキー未設定（内蔵音源で再生）';
+ if(j.tracks.length!==libN){libN=j.tracks.length;if(curI){nextI=pickNext(mode,curI);updateNow()}}}
+ catch(e){$('aiSt').textContent='AI生成：サーバー未接続（内蔵音源で再生）'}}
+function want(b){try{fetch('/api/want',{method:'POST',body:JSON.stringify({bucket:b})}).catch(()=>{})}catch(e){}}
+setInterval(loadLib,15000);
+
+/* ---- Pico W (NeoPixel) へ BLE で送信 ---- */
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',CHR='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+let bdev=null,bch=null,txBusy=false,lastTx=0;
+function bleUI(msg){$('bleSt').textContent=bch?'LED: 接続中（'+bdev.name+'）':'LED: 未接続'+(msg?'（'+msg+'）':'');$('bleBtn').textContent=bch?'切断':'LEDを接続'}
+async function bleToggle(ev){if(bch){bdev.gatt.disconnect();return}
+ if(!navigator.bluetooth){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  bleUI(!window.isSecureContext?'このアドレス('+location.origin+')ではBluetoothを使えません。PCで http://localhost:'+(location.port||8080)+' を開いてください':ios?'iPhone/iPadのブラウザはBluetooth非対応です。PCのChrome/Edgeを使ってください':'このブラウザではBluetoothが無効です。Chromeの chrome://flags で Web Bluetooth を有効にしてください');return}
+ try{if(navigator.bluetooth.getAvailability&&(await navigator.bluetooth.getAvailability())===false){bleUI('このPCのBluetoothが使えません(アダプターが無い、またはOFF)。Windowsの設定でBluetoothをオンにしてください');return}
+  /* Shiftキーを押しながらクリックすると、近くの全BLE機器を一覧表示 (Pico Wが見えるかの調査用) */
+  const opt=ev&&ev.shiftKey?{acceptAllDevices:true,optionalServices:[SVC]}:{filters:[{services:[SVC]},{namePrefix:'Calmly'}],optionalServices:[SVC]};
+  bdev=await navigator.bluetooth.requestDevice(opt);
+  bdev.addEventListener('gattserverdisconnected',()=>{bch=null;bleUI()});
+  const sv=await (await bdev.gatt.connect()).getPrimaryService(SVC);bch=await sv.getCharacteristic(CHR);bleUI()}
+ catch(e){bch=null;bleUI(e.name=='NotFoundError'?'デバイスが選ばれませんでした(Calmlyが見つからない、またはダイアログを閉じた)':e.message)}}
+const LED_MAX=0.5; /* LEDの明るさ上限(0〜1)。Pico W は受け取った色をそのまま表示するだけなので、ここで調整する */
+let txN=0,txErr=0,txMsg='',testing=false;
+async function send(b){try{await bch.writeValueWithoutResponse(new Uint8Array(b));txN++;txMsg='最後 ['+b.join(',')+']'}catch(e){txErr++;txMsg=e.name+': '+e.message;console.warn('LED送信エラー',e)}}
+function tx(now,c){if(!bch||txBusy||testing||now-lastTx<40)return;lastTx=now;txBusy=true;const a=c[3]*LED_MAX;
+ send([0,1,2].map(k=>Math.max(0,Math.min(255,Math.round(c[k]*a))))).finally(()=>{txBusy=false})}
+async function ledTest(){if(!bch){bleUI('先に「LEDを接続」を押してください');return}
+ testing=true;try{for(const c of [[128,0,0],[0,128,0],[0,0,128],[0,0,0]]){await send(c);await new Promise(r=>setTimeout(r,900))}}finally{testing=false}}
+setInterval(()=>{$('txSt').textContent=bch?'送信 '+txN+'回 ・ エラー '+txErr+(txMsg?' ・ '+txMsg:''):''},300);
+
+/* ---- 音の解析 → 色とリズム ----
+   曲ごとに基準の色が違い、Reset は「呼吸」、Tune は「ビート」で色と明るさが動く。
+   音の高さ(スペクトル重心)でも色相がずれる。内蔵音源でもAI生成曲でも同じ仕組み。 */
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),WHITE=[255,255,255];
+function hsv(h,s,v){h=((h%360)+360)%360;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;
+ if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+ return[(r+m)*255,(g+m)*255,(b+m)*255]}
+/* h=基準の色相(0-360), r=色相が動く幅 */
+const PAL={'reset-0':{h:205,r:45},'reset-1':{h:255,r:50},'reset-2':{h:335,r:55},
+ 'tune-0':{h:185,r:55},'tune-1':{h:290,r:75},'tune-2':{h:20,r:40},'tune-3':{h:95,r:70}};
+let lvl=0,bass=0,bavg=0,lastBeat=0,cur=[0,0,0,0],ph=0,lastT=0,centS=.4,beatN=0;
+function breathVal(){const e=(performance.now()-bs)/1000;return bp=='in'?Math.min(1,e/4):bp=='hold'?1:bp=='out'?Math.max(0,1-e/6):0}
+function analyse(now){if(!AN){lvl*=.9;bass*=.9;return}
+ AN.getByteFrequencyData(AD);let b=0,a=0,w=0;for(let i=1;i<9;i++)b+=AD[i];b/=8*255;
+ for(let i=1;i<AD.length;i++){a+=AD[i];w+=AD[i]*i}
+ const cn=a>40?Math.min(1,(w/a)/AD.length*7):centS;centS=centS*.92+cn*.08;
+ a/=(AD.length-1)*255;bass=bass*.5+b*.5;lvl=lvl*.7+a*.3;bavg=bavg*.97+b*.03;
+ if(b>bavg*1.2&&b>.35&&now-lastBeat>260){pulse=Math.max(pulse,Math.min(1,(b-bavg)*4+.5));lastBeat=now;beatN++}}
+function ledCalc(t){const P=PAL[mode+'-'+(curI?curI.i:0)]||PAL['tune-0'],lv=Math.min(1,lvl*3);
+ if(mode=='reset'){const k=breathVal(),h=P.h+P.r*k+(centS-.4)*30;return[...hsv(h,.8-.25*k,1),Math.min(1,.28+.62*k+lv*.25)]}
+ const h=P.h+(beatN%4)*P.r/3+P.r*.25*Math.sin(t/4)+(centS-.4)*70;
+ return[...hsv(h,.92-pulse*.5,1),Math.min(1,.32+lv*.3+pulse*.6)]}
+function ledState(t){const c=ledCalc(t);return[c[0],c[1],c[2],playing?c[3]:0]}
+const LEDS=$('led');LEDS.innerHTML='<i></i>'.repeat(8);
+function paintLed(){const c='rgb('+(cur[0]|0)+','+(cur[1]|0)+','+(cur[2]|0)+')',a=cur[3];for(const e of LEDS.children){e.style.background=c;e.style.opacity=.1+.9*a;e.style.boxShadow='0 0 '+(a*14)+'px '+c}}
+
+/* audio engine (Web Audio synth) */
+const SC=[523.3,587.3,659.3,784,880];
+TR.reset=[
+ {n:'Theta Drift',sub:'バイノーラル 6Hz・ピアノとパッド',base:110,beat:6,ch:[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,261.6,329.6,392],[196,246.9,293.7,392]]},
+ {n:'Deep Delta',sub:'バイノーラル 3Hz・低いパッドと波音',base:73.4,beat:3,bed:['lowpass',420,.04,.08,.035],ch:[[146.8,174.6,220,261.6],[116.5,146.8,174.6,220],[130.8,164.8,196,246.9],[98,146.8,196,233.1]]},
+ {n:'Alpha Dawn',sub:'バイノーラル 10Hz・朝のアルペジオ',base:130.8,beat:10,ch:[[261.6,329.6,392,493.9],[196,246.9,293.7,392],[220,261.6,329.6,392],[174.6,220,261.6,329.6]]}];
+TR.tune=[
+ {n:'Rain Window',sub:'72 BPM・エレピと雨音',bpm:72,sw:0,bed:['highpass',1800,.03],mp:.3,bass:1,
+  ch:[[174.6,220,261.6,329.6],[164.8,196,246.9,293.7],[146.8,174.6,220,261.6],[196,246.9,293.7,349.2]],comp:[1,0,0,.6,0,.8,0,0],kick:[1,0,0,0,1,0,0,1],snare:[0,0,1,0,0,0,1,0],hat:[0,1,0,1,0,1,0,1]},
+ {n:'Night Drive',sub:'84 BPM・エレピと低音',bpm:84,sw:0,mp:.3,bass:1,
+  ch:[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,261.6,329.6,392],[196,246.9,293.7,329.6]],comp:[1,0,.5,0,.8,0,.5,0],kick:[1,0,0,1,1,0,0,0],snare:[0,0,1,0,0,0,1,0],hat:[1,1,1,1,1,1,1,1]},
+ {n:'Sunday Slow',sub:'64 BPM・やさしいエレピ',bpm:64,sw:0,mp:.4,bass:1,bed:['highpass',6000,.012],
+  ch:[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,329.6],[261.6,329.6,392,493.9]],comp:[1,0,0,.5,0,0,.7,0],kick:[1,0,0,0,0,0,0,0],snare:[0,0,0,0,0,0,0,0],hat:[0,0,1,0,0,0,1,0]},
+ {n:'Coffee Loop',sub:'90 BPM・スウィングするエレピ',bpm:90,sw:.25,mp:.45,bass:1,
+  ch:[[220,261.6,293.7,349.2],[196,246.9,293.7,349.2],[196,261.6,329.6,392],[220,261.6,329.6,392]],comp:[1,0,.6,0,.8,.5,0,.6],kick:[1,0,0,0,1,0,1,0],snare:[0,0,1,0,0,0,1,0],hat:[1,0,1,1,1,0,1,1]}];
+let bt,sched,pulse=0,NB;
+const nbuf=()=>{if(!NB){NB=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=NB.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}return NB};
+function lfo(param,hz,depth){const l=ctx.createOscillator(),d=ctx.createGain();l.frequency.value=hz;d.gain.value=depth;l.connect(d);d.connect(param);l.start();nodes.push(l)}
+function osc(type,f,g,pan){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f;a.gain.value=g;o.connect(a);let out=a;
+ if(pan!==undefined){const p=ctx.createStereoPanner();p.pan.value=pan;a.connect(p);out=p}out.connect(M);o.start();nodes.push(o);return [o,a]}
+function bed(type,freq,g,hz,depth){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=nbuf();s.loop=true;f.type=type;f.frequency.value=freq;a.gain.value=g;
+ s.connect(f);f.connect(a);a.connect(M);s.start();nodes.push(s);if(hz)lfo(a.gain,hz,depth)}
+function tone(type,f,t,g,d,dest){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(dest||M);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,g,type,f){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=nbuf();fl.type=type;fl.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(a);a.connect(M);s.start(t);s.stop(t+d+.05)}
+/* electric piano: FM voice + warm filter + tremolo + echo */
+function epBus(trem){const b=ctx.createGain(),f=ctx.createBiquadFilter(),d=ctx.createDelay(1),fb=ctx.createGain(),w=ctx.createGain();f.type='lowpass';f.frequency.value=2800;d.delayTime.value=.34;fb.gain.value=.32;w.gain.value=.3;
+ b.connect(f);f.connect(M);f.connect(d);d.connect(fb);fb.connect(d);d.connect(w);w.connect(M);if(trem){b.gain.value=.85;lfo(b.gain,4.2,.15)}return b}
+function rhodes(f,t,v,d,dest){const c=ctx.createOscillator(),m=ctx.createOscillator(),mg=ctx.createGain(),a=ctx.createGain();c.frequency.value=m.frequency.value=f;
+ mg.gain.setValueAtTime(f*1.1*v,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+.6);m.connect(mg);mg.connect(c.frequency);
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.085*v,t+.01);a.gain.exponentialRampToValueAtTime(.001,t+d);c.connect(a);a.connect(dest);
+ c.start(t);m.start(t);c.stop(t+d+.1);m.stop(t+d+.1)}
+function setOrb(cls,k,txt){bs=performance.now();bp=cls=='hold'?'hold':cls=='out'?'out':(txt=='準備'?'idle':'in');const o=$('orb'),d=$('dorb'),du=cls=='hold'?2:cls=='out'?6:4;
+ o.className=cls;o.style.transform='scale('+(1+.9*k)+')';d.style.transition='transform '+du+'s ease-in-out';d.style.transform='scale('+(1+.6*k)+')';
+ $('phase').textContent=txt;$('dphase').textContent=txt=='準備'?'':txt}
+function audioStart(){if(!curI)curI=firstItem(mode);const tr=TR[mode][curI.i],t=ctx.currentTime;M=ctx.createGain();M.gain.setValueAtTime(0,t);M.gain.linearRampToValueAtTime(1,t+2.5);M.connect(ctx.destination);
+ AN=ctx.createAnalyser();AN.fftSize=512;AN.smoothingTimeConstant=.6;AD=new Uint8Array(AN.frequencyBinCount);M.connect(AN);
+ FG=null;
+ if(!curI.counted){curI.counted=1;const id=idOf(curI);cnt[id]=(cnt[id]||0)+1;if(curI.url)aiPlayed=true}
+ if(curI.url){const a=new Audio(curI.url);AU=a;
+  a.onended=()=>{if(AU===a&&playing)playItem(nextI||pickNext(mode,curI))};
+  a.onerror=()=>{if(AU===a&&playing)playItem(pickNext(mode,curI))};
+  const src=ctx.createMediaElementSource(a);FG=ctx.createGain();src.connect(FG);FG.connect(M);a.play().catch(()=>{})}
+ mode=='reset'?startReset(tr):startTune(tr)}
+function audioStop(){clearTimeout(bt);clearInterval(sched);setOrb('',0,'準備');
+ if(!M)return;const old=nodes,m=M,t=ctx.currentTime;m.gain.cancelScheduledValues(t);m.gain.setTargetAtTime(0,t,.2);nodes=[];M=null;AN=null;const au=AU;AU=null;FG=null;
+ setTimeout(()=>{if(au)au.pause();old.forEach(n=>{try{n.stop()}catch(e){}});try{m.disconnect()}catch(e){}},900)}
+function startReset(tr){
+ /* 音程は一定のまま、音量と和音の動きで呼吸に合わせる(音程のグライドは使わない) */
+ const [,gL]=osc('sine',tr.base,0,-1),[,gR]=osc('sine',tr.base+tr.beat,0,1);
+ if(tr.bed&&!FG)bed(...tr.bed);
+ const PF=ctx.createBiquadFilter();PF.type='lowpass';PF.frequency.value=750;PF.connect(M);const BUS=epBus(false);let n=0;
+ const cycle=()=>{if(!playing||mode!='reset'||!M)return;const t=ctx.currentTime,c=tr.ch[n++%tr.ch.length];
+  setOrb('',1,'吸う');
+  [gL,gR].forEach(x=>{x.gain.cancelScheduledValues(t);x.gain.setValueAtTime(x.gain.value,t);x.gain.linearRampToValueAtTime(.06,t+4);x.gain.linearRampToValueAtTime(.06,t+6);x.gain.linearRampToValueAtTime(.02,t+12)});
+  if(FG){FG.gain.cancelScheduledValues(t);FG.gain.setValueAtTime(FG.gain.value,t);FG.gain.linearRampToValueAtTime(.95,t+4);FG.gain.linearRampToValueAtTime(.95,t+6);FG.gain.linearRampToValueAtTime(.55,t+12)}
+  else{c.forEach(f=>[-4,4].forEach(dt=>{const o=ctx.createOscillator(),a=ctx.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=dt;
+   a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.022,t+4);a.gain.linearRampToValueAtTime(.022,t+6);a.gain.linearRampToValueAtTime(0,t+13);o.connect(a);a.connect(PF);o.start(t);o.stop(t+13.2)}));
+  tone('sine',c[0]/2,t,.05,10,PF);
+  c.forEach((f,k)=>rhodes(f*2,t+.3+k*.95,.55+k*.08,3.2,BUS));
+  [c[3]*2,c[2]*2,c[1]*2,c[0]*2,c[3],c[0]].forEach((f,k)=>rhodes(f,t+6+k,.55-k*.05,3.6,BUS))}
+  bt=setTimeout(()=>{setOrb('hold',1,'とめる');bt=setTimeout(()=>{setOrb('out',0,'吐く');bt=setTimeout(cycle,6000)},2000)},4000)};
+ cycle()}
+function startTune(tr){
+ const step=60/tr.bpm/2;let i=0,next=ctx.currentTime+.1;const PB=epBus(true);
+ if(tr.bed&&!FG)bed(...tr.bed);
+ $('dorb').style.transition='transform .12s';$('dphase').textContent='';
+ if(FG)return;
+ sched=setInterval(()=>{if(!M)return;while(next<ctx.currentTime+.2){const b=i%8,t=next+(i%2?tr.sw*step:0),c=tr.ch[(i/8|0)%tr.ch.length],v=tr.comp[b];
+  if(v)c.forEach((f,k)=>rhodes(f,t+k*.014,v,step*(v>.7?5:3),PB));
+  if(tr.bass&&(b==0||b==4))tone('sine',c[0]/2,t,.14,step*3.5);
+  if(tr.kick[b]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);
+   g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(M);o.start(t);o.stop(t+.25)}
+  if(tr.snare[b])nz(t,.16,.08,'bandpass',1800);
+  if(tr.hat[b])nz(t,.05,.045,'highpass',7000);
+  if(Math.random()<tr.mp)rhodes(SC[Math.random()*SC.length|0],t,.7,1.6,PB);
+  if(b%4==0)setTimeout(()=>{pulse=1},Math.max(0,(t-ctx.currentTime)*1000));
+  next+=step;i++}},25)}
+
+/* wobble animation */
+const cv=$('cv'),c2=cv.getContext('2d');
+function draw(ts){const w=cv.width=cv.clientWidth*devicePixelRatio,h=cv.height=300*devicePixelRatio,dt=Math.min(.1,(ts-lastT)/1000);lastT=ts;
+ analyse(ts);pulse*=.93;const lv=Math.min(1,lvl*3),st=ledState(ts/1000);cur=cur.map((v,k)=>v+(st[k]-v)*.3);paintLed();tx(ts,cur);
+ /* 画面の光もLEDと同じ色で動かす */
+ const vc=cur.slice(0,3).map(Math.round),vs='rgb('+vc+')',vw='rgb('+mix(vc,WHITE,.7).map(Math.round)+')',bg='radial-gradient(circle at 40% 35%,'+vw+','+vs+' 58%,#10182a)';
+ const o=$('orb');o.style.background=bg;o.style.boxShadow='0 0 '+(70+lv*140)+'px rgba('+vc+','+(.25+lv*.45)+')';
+ const d=$('dorb');d.style.background=bg;d.style.boxShadow='0 0 '+(120+lv*120)+'px rgba('+vc+','+(.3+lv*.3)+')';
+ if(mode=='tune'){d.style.transform='scale('+(1+pulse*.35+lv*.15)+')';
+  if(cv.style.display!='none'){const A=(playing?10+lv*26+pulse*30:8)*devicePixelRatio;ph+=dt*(1+lv*1.5+pulse);
+   const cols=[vs,'rgb('+mix(vc,WHITE,.45).map(Math.round)+')','rgba(255,255,255,'+(.4+pulse*.4)+')'];
+   cols.forEach((col,k)=>{c2.beginPath();c2.lineWidth=5*devicePixelRatio;c2.strokeStyle=col;c2.globalAlpha=.85;
+    for(let x=0;x<=w;x+=6){const y=h/2+Math.sin(x/(70*devicePixelRatio)+ph*(1.1+k*.4))*A*(1+k*.3)+Math.sin(x/(31*devicePixelRatio)-ph*(.8+k*.3))*A*.4;x?c2.lineTo(x,y):c2.moveTo(x,y)}c2.stroke()});c2.globalAlpha=1}}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+/* review */
+function renderReview(){
+ const L=H.slice(-7);
+ if(!L.length){$('chart').innerHTML='<p class="mute">まだ記録がありません。最初のセッションを始めましょう。</p>';$('msg').innerHTML='<p>1回終えると、ここに気分の変化が表示されます。</p>';return}
+ const W=420,Hh=170,bw=Math.min(22,300/L.length/2.6);
+ let svg=`<svg viewBox="0 0 ${W} ${Hh+30}" style="width:100%" role="img" aria-label="セッション前後の気分">`;
+ for(let v=1;v<=5;v++){const y=Hh-v*(Hh-10)/5;svg+=`<line x1="24" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="4" y="${y+4}" font-size="10" fill="var(--mute)">${v}</text>`}
+ L.forEach((x,i)=>{const cx=40+i*(W-50)/L.length+bw;const f=v=>Hh-v*(Hh-10)/5;
+  svg+=`<rect x="${cx-bw-2}" y="${f(x.before)}" width="${bw}" height="${Hh-f(x.before)}" rx="5" fill="#5a5a5a"/><rect x="${cx+2}" y="${f(x.after)}" width="${bw}" height="${Hh-f(x.after)}" rx="5" fill="var(--acc)"/>
+  <text x="${cx}" y="${Hh+16}" font-size="10" text-anchor="middle" fill="var(--mute)">${x.mode=='reset'?'R':'T'}${new Date(x.t).getMonth()+1}/${new Date(x.t).getDate()}</text>`});
+ $('chart').innerHTML=svg+'</svg>';
+ const last=H[H.length-1],d=last.after-last.before,avg=H.reduce((a,x)=>a+x.after-x.before,0)/H.length;
+ $('msg').innerHTML=`<p><b>直近: ${FACE[last.before]} → ${FACE[last.after]}(${d>0?'+':''}${d})</b></p><p class="mute">${d>0?'気持ちが上向きました。画面を見ない時間が効いています。':d==0?'変化は小さくても、立ち止まれたこと自体が大切です。':'今日は重い日だったのかもしれません。つらさが続くときは身近な人や専門の窓口にも頼ってください。'}</p><p class="mute">平均の変化 ${avg>0?'+':''}${avg.toFixed(1)} ・ 連続 ${streak(H)}日 ・ R=Reset / T=Tune</p>`}
+
+function clearData(){if(!confirm('記録と称号をすべて消します。元に戻せません。よろしいですか?'))return;
+ H=[];E={};D=[];C=Date.now();save();renderHome();renderReview();renderDex()}
+reconcile();setMode('tune');renderHome();go('splash');bleUI();loadLib();syncServer();
+</script>
+</body>
+</html>
